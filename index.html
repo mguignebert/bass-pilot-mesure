@@ -27,7 +27,7 @@
 </head>
 <body>
 <h1>Bass Pilot <span>Mesure</span></h1>
-<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 17)</span></div>
+<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 18)</span></div>
 
 <div class="card" id="aide">
   <b>Avant de lancer</b>
@@ -56,6 +56,13 @@
   <div class="mute">Comme un sonorisateur : l'iPhone choisit la phase du sub (grosse caisse plus franche) et mesure quand le son de chaque haut-parleur arrive à tes oreilles. Moteur coupé, assis à ta place, iPhone à hauteur des oreilles, 25 secondes sans bouger.</div>
   <button id="calGo" style="margin-top:10px">🎯  Calage pro</button>
   <div id="caltxt" class="mute" style="text-align:center;margin-top:8px;white-space:pre-line"></div>
+</div>
+
+<div class="card">
+  <b>🔗 Raccord caisson / 6×9</b>
+  <div class="mute">Pour un grave plein entre le caisson et les 6×9 (80 à 125 Hz) : l'autoradio essaie 6 réglages du filtre du caisson, l'iPhone écoute et garde le meilleur. Moteur coupé, assis à ta place, iPhone à hauteur des oreilles, 30 secondes sans bouger.</div>
+  <button id="racGo" style="margin-top:10px">🔗  Raccord caisson / 6×9</button>
+  <div id="ractxt" class="mute" style="text-align:center;margin-top:8px;white-space:pre-line"></div>
 </div>
 
 <div class="card">
@@ -104,7 +111,7 @@
 
 <script>
 // v12 : la page se met à jour toute seule (GitHub et Safari gardaient l'ancienne version jusqu'à 10 min)
-const PAGE_VERSION = "16";
+const PAGE_VERSION = "18";
 (async () => {
   try {
     const t = await (await fetch(location.pathname + "?nocache=" + Date.now(), { cache: "no-store" })).text();
@@ -449,6 +456,55 @@ const PAGE_VERSION = "16";
       const d = performance.now() - T0;
       out.textContent = d < 6000 ? "Sub en phase normale…" : d < 12000 ? "Sub en phase inversée…" : "Un clic dans chaque haut-parleur… " + Math.max(0, Math.ceil((24000 - d) / 1000)) + " s";
       if (d >= 24000) { clearInterval(w); clearInterval(tm); calFinish(T0, out, B); }
+    }, 300);
+  };
+  // v18 (21/12) : raccord caisson / 6x9. Horaire fixe (T0 = début du bruit) : 1,2 s de bruit, puis à T0 + 1,5 s des notes
+  // de 60 à 170 Hz pendant que l'autoradio essaie RAC_N réglages du filtre du sub, un toutes les 3,5 s.
+  // Chaque réglage est écouté de +1,2 à +2,9 s ; le silence d'avant donne le bruit de fond. Bandes envoyées : 63 à 160 Hz.
+  const RAC_N = 6, RAC_START = 1500, RAC_STEP = 3500;
+  function racLevels(F, T0) {
+    const lv = (a, b) => {
+      const p = new Float64Array(5); let n = 0;
+      for (const f of F) { const d = f.t - T0; if (d >= a && d <= b) { for (let i = 0; i < 5; i++) p[i] += f.b[3 + i]; n++; } }
+      return n >= 5 ? Array.from(p, v => Math.round(100 * Math.log10(v / n + 1e-20)) / 10) : null;
+    };
+    const res = { w: [], n: lv(-2600, -500) };
+    for (let k = 0; k < RAC_N; k++) res.w.push(lv(RAC_START + k * RAC_STEP + 1200, RAC_START + k * RAC_STEP + 2900));
+    return res;
+  }
+  $("racGo").onclick = async () => {
+    const B = $("racGo"), out = $("ractxt");
+    B.disabled = true;
+    if (!(await micOn())) { out.textContent = "Micro refusé : Réglages → Safari → Micro → Autoriser."; B.disabled = false; return; }
+    try { wake = await navigator.wakeLock.request("screen"); } catch (e) {}
+    await relais();
+    frames = []; T0live = null;
+    const tm = setInterval(tick, 100), END = RAC_START + RAC_N * RAC_STEP + 300;
+    send("rac");
+    let T0 = null, at = Date.now(), tries = 1, ri = Math.max(0, RELAIS.indexOf(SRV));
+    out.textContent = "L'autoradio va jouer le test… ne bouge plus.";
+    const w = setInterval(async () => {
+      if (!T0) {
+        T0 = riseT0();
+        if (!T0 && frames && frames.length > 900) frames.splice(0, frames.length - 60);   // on ne garde que les 6 dernières secondes
+        if (!T0 && Date.now() - at > 12000) {
+          if (tries >= 4) { clearInterval(w); clearInterval(tm); frames = null; out.textContent = "Pas de son de l'autoradio : mets Bass Pilot à jour (version 25.4 ou plus), ouvre l'écran « Mesure iPhone » (avec internet) et recommence."; B.disabled = false; return; }
+          ri = (ri + 1) % RELAIS.length; fetch(RELAIS[ri] + "/bpm" + id + "u", { method: "POST", body: "rac" }).catch(() => {});
+          tries++; at = Date.now(); out.textContent = "Je relance l'autoradio (essai " + tries + ")…";
+        }
+        return;
+      }
+      const d = performance.now() - T0;
+      out.textContent = d < RAC_START ? "Le test commence…" : "Réglage " + Math.min(RAC_N, 1 + Math.floor((d - RAC_START) / RAC_STEP)) + " sur " + RAC_N + "… ne bouge pas.";
+      if (d >= END) {
+        clearInterval(w); clearInterval(tm);
+        const F = frames; frames = null;
+        const res = racLevels(F, T0);
+        const ok = await sendSure("racres " + JSON.stringify(res));
+        out.textContent = ok ? "✓ Envoyé à l'autoradio : le résultat est sur son écran." : "Résultat non envoyé (pas d'internet ?) : recommence.";
+        B.disabled = false;
+        if (wake) wake.release().catch(() => {});
+      }
     }, 300);
   };
   function calFinish(T0, out, B) {
