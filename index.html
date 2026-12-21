@@ -27,7 +27,7 @@
 </head>
 <body>
 <h1>Bass Pilot <span>Mesure</span></h1>
-<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 18)</span></div>
+<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 19)</span></div>
 
 <div class="card" id="aide">
   <b>Avant de lancer</b>
@@ -49,6 +49,12 @@
   <b>Ta Clio telle qu'elle sonne</b>
   <canvas id="graph" width="700" height="340"></canvas>
   <div class="mute" id="legende">Grave à gauche, aigu à droite. La correction a été envoyée à l'autoradio.</div>
+</div>
+
+<div class="card">
+  <b>🎚 Calage Harman (le son le plus juste)</b>
+  <div class="mute">L'iPhone écoute ta Clio à ta place, la compare à la courbe Harman (la référence du son en voiture) et l'autoradio corrige doucement les voix et les aigus. Le grave du caisson n'est pas touché. Moteur et ventilation coupés, volume vers 15 à 18, assis à ta place. Pendant les 40 secondes, <b>promène lentement l'iPhone autour de ta tête</b> (d'une oreille à l'autre, en rond) : la mesure est plus juste qu'à un seul endroit. À la fin, un bouton sur l'autoradio te fait écouter AVEC et SANS.</div>
+  <button id="harmGo" style="margin-top:10px">🎚  Calage Harman</button>
 </div>
 
 <div class="card">
@@ -111,7 +117,7 @@
 
 <script>
 // v12 : la page se met à jour toute seule (GitHub et Safari gardaient l'ancienne version jusqu'à 10 min)
-const PAGE_VERSION = "18";
+const PAGE_VERSION = "19";
 (async () => {
   try {
     const t = await (await fetch(location.pathname + "?nocache=" + Date.now(), { cache: "no-store" })).text();
@@ -219,7 +225,7 @@ const PAGE_VERSION = "18";
     return { acc: out, gmax: ng >= 5 ? gm : null, clip: cl, rise: best };
   }
 
-  let pass = 1, r1 = null;
+  let pass = 1, r1 = null, harm = false;   // v19 : harm = calage Harman (un seul passage, résultat « hres »)
   function startPass2() {
     pass = 2; acc = {}; clip = 0; gmax = null; phase = null; frames = []; T0live = null;
     const t0 = performance.now(); let T0 = null;
@@ -267,6 +273,13 @@ const PAGE_VERSION = "18";
         }
         r.g = 1;
       }
+    }
+    if (harm) {   // v19 : calage Harman : l'autoradio calcule la correction et propose l'écoute AVEC / SANS
+      sendSure("hres " + JSON.stringify(r));
+      if (r.clip) say("Trop fort", "Le micro de l'iPhone a saturé : baisse le volume de 3 crans et recommence.", "#ff5c5c");
+      else say("✓ Calage Harman envoyé", "Regarde l'autoradio : un bouton te fait écouter AVEC et SANS la correction.", "#39ff7a");
+      draw(r); go.disabled = false; $("harmGo").disabled = false;
+      return;
     }
     // v13 : mesure en 2 passages : le 1er règle, le 2e (correction allumée) vérifie et affine
     if (pass === 1) {
@@ -562,7 +575,8 @@ const PAGE_VERSION = "18";
     if (wake) wake.release().catch(() => {});
   };
 
-  go.onclick = async () => {
+  const run = async (h) => {
+    harm = h === true; $("harmGo").disabled = true;
     go.disabled = true; acc = {}; clip = 0; phase = null; gmax = null; pass = 1; r1 = null;
     document.querySelectorAll(".steps div").forEach(d => d.className = "");
     say("Micro…", "Autorise le micro si l'iPhone le demande.");
@@ -582,7 +596,7 @@ const PAGE_VERSION = "18";
     let polling = true, T0 = null, pretAt = Date.now(), tries = 1, relIdx = Math.max(0, RELAIS.indexOf(SRV));
     es = { close() { polling = false; } };
     frames = []; phase = null; T0live = null;
-    send("pret");
+    send(harm ? "hpret" : "pret");
     say("Connecté", "L'autoradio va jouer le son de test…", "#00e5ff");
     const STEPS = [[0, "tout", "Les deux côtés…"], [9000, "gauche", "Côté gauche…"], [16000, "droite", "Côté droit…"], [23300, null, "Notes graves…"]];
     const watch = setInterval(() => {
@@ -598,7 +612,7 @@ const PAGE_VERSION = "18";
         if (!T0 && Date.now() - pretAt > 12000) {
           if (tries >= 4) { polling = false; clearInterval(timer); clearInterval(watch); say("Pas de son de l'autoradio", "Vérifie que l'écran « Mesure iPhone » est ouvert et que l'autoradio a internet, puis recommence.", "#ff5c5c"); go.disabled = false; return; }
           relIdx = (relIdx + 1) % RELAIS.length;   // on relance par un autre service (l'autoradio écoute sur tous)
-          fetch(RELAIS[relIdx] + "/bpm" + id + "u", { method: "POST", body: "pret" }).catch(() => {});
+          fetch(RELAIS[relIdx] + "/bpm" + id + "u", { method: "POST", body: harm ? "hpret" : "pret" }).catch(() => {});
           tries++; pretAt = Date.now(); detail.textContent = "Je relance l'autoradio (essai " + tries + ")…";
         }
         if (Date.now() - pretAt > 1500) { document.querySelectorAll(".steps div").forEach(d => d.className = d.dataset.p === "bruit" ? "on" : ""); say("Silence…", "Ne bouge plus.", "#00e5ff"); }
@@ -607,11 +621,14 @@ const PAGE_VERSION = "18";
       const d = performance.now() - T0;
       let cur = STEPS[0]; for (const st of STEPS) if (d >= st[0]) cur = st;
       document.querySelectorAll(".steps div").forEach(x => { const i = PHASES.indexOf(x.dataset.p), j = cur[1] ? PHASES.indexOf(cur[1]) : 4; x.className = i === j ? "on" : i < j ? "ok" : ""; });
-      say(cur[2], "Ne bouge plus.", "#00e5ff");
+      say(cur[2], harm ? "Promène lentement l'iPhone autour de ta tête." : "Ne bouge plus.", "#00e5ff");
       if (d >= 39000) { clearInterval(watch); polling = false; finish(); }
     }, 300);
     timer = setInterval(tick, 100);
   };
+  go.onclick = () => run(false);
+  setInterval(() => { $("harmGo").disabled = go.disabled; }, 300);   // le bouton Harman suit le bouton Mesurer (erreurs comprises)
+  $("harmGo").onclick = () => run(true);
   if (new URLSearchParams(location.search).has("essai")) go.click();   // test sur PC (faux micro)
 })();
 </script>
