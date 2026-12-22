@@ -27,7 +27,7 @@
 </head>
 <body>
 <h1>Bass Pilot <span>Mesure</span></h1>
-<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 19)</span></div>
+<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 20)</span></div>
 
 <div class="card" id="aide">
   <b>Avant de lancer</b>
@@ -49,6 +49,13 @@
   <b>Ta Clio telle qu'elle sonne</b>
   <canvas id="graph" width="700" height="340"></canvas>
   <div class="mute" id="legende">Grave à gauche, aigu à droite. La correction a été envoyée à l'autoradio.</div>
+</div>
+
+<div class="card">
+  <b>📋 Bilan complet (pour régler le son au mieux)</b>
+  <div class="mute">L'iPhone écoute ta Clio 6 fois de suite : son brut, son avec Bass Pilot, gauche seule, droite seule, sans le caisson, caisson seul. Rien n'est changé au son : tout part dans le rapport de l'autoradio, pour un réglage sur mesure. Moteur et ventilation coupés, volume vers <b>20</b>, assis à ta place, iPhone à hauteur des oreilles, <b>30 secondes sans bouger</b>.</div>
+  <button id="bilGo" style="margin-top:10px">📋  Bilan complet</button>
+  <div id="biltxt" class="mute" style="text-align:center;margin-top:8px;white-space:pre-line"></div>
 </div>
 
 <div class="card">
@@ -117,7 +124,7 @@
 
 <script>
 // v12 : la page se met à jour toute seule (GitHub et Safari gardaient l'ancienne version jusqu'à 10 min)
-const PAGE_VERSION = "19";
+const PAGE_VERSION = "20";
 (async () => {
   try {
     const t = await (await fetch(location.pathname + "?nocache=" + Date.now(), { cache: "no-store" })).text();
@@ -515,6 +522,54 @@ const PAGE_VERSION = "19";
         const res = racLevels(F, T0);
         const ok = await sendSure("racres " + JSON.stringify(res));
         out.textContent = ok ? "✓ Envoyé à l'autoradio : le résultat est sur son écran." : "Résultat non envoyé (pas d'internet ?) : recommence.";
+        B.disabled = false;
+        if (wake) wake.release().catch(() => {});
+      }
+    }, 300);
+  };
+  // v20 : BILAN COMPLET — même horaire que l'autoradio (Bass Pilot 25.8) : 6 écoutes de 4 s à partir du début du bruit rose
+  const BIL = ["son brut", "avec Bass Pilot", "gauche seule", "droite seule", "sans le caisson", "caisson seul"], BIL_STEP = 4000;
+  function bilLevels(F, T0) {
+    const lv = (a, b) => {
+      const p = new Float64Array(MF.length); let n = 0;
+      for (const f of F) { const d = f.t - T0; if (d >= a && d <= b) { for (let i = 0; i < MF.length; i++) p[i] += f.b[i]; n++; } }
+      return n >= 5 ? Array.from(p, v => Math.round(100 * Math.log10(v / n + 1e-20)) / 10) : null;
+    };
+    const res = { w: [], n: lv(-2600, -500) };
+    for (let k = 0; k < BIL.length; k++) res.w.push(lv(k * BIL_STEP + 1300, k * BIL_STEP + 3700));
+    return res;
+  }
+  $("bilGo").onclick = async () => {
+    const B = $("bilGo"), out = $("biltxt");
+    B.disabled = true;
+    if (!(await micOn())) { out.textContent = "Micro refusé : Réglages → Safari → Micro → Autoriser."; B.disabled = false; return; }
+    try { wake = await navigator.wakeLock.request("screen"); } catch (e) {}
+    await relais();
+    frames = []; T0live = null;
+    const tm = setInterval(tick, 100), END = BIL.length * BIL_STEP + 300;
+    send("bil");
+    let T0 = null, at = Date.now(), tries = 1, ri = Math.max(0, RELAIS.indexOf(SRV));
+    out.textContent = "L'autoradio va jouer le test… ne bouge plus.";
+    const w = setInterval(async () => {
+      if (!T0) {
+        T0 = riseT0();
+        if (!T0 && frames && frames.length > 900) frames.splice(0, frames.length - 60);
+        if (!T0 && Date.now() - at > 12000) {
+          if (tries >= 4) { clearInterval(w); clearInterval(tm); frames = null; out.textContent = "Pas de son de l'autoradio : mets Bass Pilot à jour (version 25.8 ou plus), ouvre l'écran « Mesure iPhone » (avec internet) et recommence."; B.disabled = false; return; }
+          ri = (ri + 1) % RELAIS.length; fetch(RELAIS[ri] + "/bpm" + id + "u", { method: "POST", body: "bil" }).catch(() => {});
+          tries++; at = Date.now(); out.textContent = "Je relance l'autoradio (essai " + tries + ")…";
+        }
+        return;
+      }
+      const d = performance.now() - T0, k = Math.min(BIL.length - 1, Math.max(0, Math.floor(d / BIL_STEP)));
+      out.textContent = "Écoute " + (k + 1) + " sur " + BIL.length + " : " + BIL[k] + "… ne bouge pas.";
+      if (d >= END) {
+        clearInterval(w); clearInterval(tm);
+        const F = frames; frames = null;
+        const res = bilLevels(F, T0);
+        if (!res.n || res.w.some(x => !x)) { out.textContent = "Bilan incomplet : recommence sans verrouiller l'iPhone."; B.disabled = false; return; }
+        const ok = await sendSure("bilres " + JSON.stringify(res));
+        out.textContent = ok ? "✓ Bilan envoyé à l'autoradio.\nFais maintenant « Rapport pour Claude » sur la clé USB." : "Bilan non envoyé (pas d'internet ?) : recommence.";
         B.disabled = false;
         if (wake) wake.release().catch(() => {});
       }
