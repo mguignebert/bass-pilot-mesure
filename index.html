@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e1216">
-<title>Bass Pilot Mesure</title>
+<meta name="apple-mobile-web-app-title" content="Bass Pilot">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Bass Pilot</title>
 <style>
   :root { --bg:#0e1216; --card:#1a2027; --line:#2a323c; --txt:#fff; --mute:#b8c3cf; --acc:#00e5ff; --ok:#39ff7a; --bad:#ff5c5c; }
   * { box-sizing:border-box; }
@@ -27,7 +32,12 @@
 </head>
 <body>
 <h1>Bass Pilot <span>Mesure</span></h1>
-<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 20)</span></div>
+<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 21)</span></div>
+
+<div class="card" id="install" style="display:none;border-color:var(--acc)">
+  <b>📲 Installer l'application sur l'iPhone</b>
+  <div class="mute">Pour avoir l'icône <b>Bass Pilot</b> sur l'écran d'accueil, en plein écran et sans rescanner le QR code : touche <b>Partager</b> (le carré avec la flèche, en bas de Safari), puis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>. La première fois, l'iPhone redemandera l'accès au micro : touche Autoriser.</div>
+</div>
 
 <div class="card" id="aide">
   <b>Avant de lancer</b>
@@ -124,7 +134,7 @@
 
 <script>
 // v12 : la page se met à jour toute seule (GitHub et Safari gardaient l'ancienne version jusqu'à 10 min)
-const PAGE_VERSION = "20";
+const PAGE_VERSION = "21";
 (async () => {
   try {
     const t = await (await fetch(location.pathname + "?nocache=" + Date.now(), { cache: "no-store" })).text();
@@ -135,7 +145,9 @@ const PAGE_VERSION = "20";
 (() => {
   const MF = [31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000];
   const PHASES = ["bruit", "tout", "gauche", "droite"];
-  const id = (new URLSearchParams(location.search).get("id") || "").replace(/[^a-z0-9]/gi, "");
+  let id = (new URLSearchParams(location.search).get("id") || "").replace(/[^a-z0-9]/gi, "");
+  try { if (id) localStorage.setItem("bpid", id); else id = (localStorage.getItem("bpid") || "").replace(/[^a-z0-9]/gi, ""); } catch (e) {}
+  if (!navigator.standalone && !matchMedia("(display-mode: standalone)").matches && id) document.getElementById("install").style.display = "";
   const $ = s => document.getElementById(s), etat = $("etat"), detail = $("detail"), go = $("go");
   const say = (a, b = "", col = "") => { etat.textContent = a; etat.style.color = col; detail.textContent = b; };
   if (!id) { go.disabled = true; say("Scanne le QR code", "Sur l'autoradio : Bass Pilot → Le micro → Mesure iPhone.", "#ffc857"); return; }
