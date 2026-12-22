@@ -32,7 +32,14 @@
 </head>
 <body>
 <h1>Bass Pilot <span>Mesure</span></h1>
-<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 21)</span></div>
+<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 22)</span></div>
+
+<div class="card" id="code" style="display:none;border-color:#ffc857">
+  <b>🔗 Relier l'application à l'autoradio</b>
+  <div class="mute">Sur l'autoradio : Bass Pilot → Le micro → Mesure iPhone. Le code de 10 lettres et chiffres est écrit dans le mode d'emploi, à la dernière ligne (« code … »). Tape-le ici, une seule fois.</div>
+  <input id="codeIn" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" placeholder="code de l'autoradio" style="width:100%;margin-top:10px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0a0d10;color:#fff;font:700 20px ui-monospace,Menlo,monospace;text-align:center">
+  <button id="codeOk" style="margin-top:10px">Relier</button>
+</div>
 
 <div class="card" id="install" style="display:none;border-color:var(--acc)">
   <b>📲 Installer l'application sur l'iPhone</b>
@@ -134,7 +141,7 @@
 
 <script>
 // v12 : la page se met à jour toute seule (GitHub et Safari gardaient l'ancienne version jusqu'à 10 min)
-const PAGE_VERSION = "21";
+const PAGE_VERSION = "22";
 (async () => {
   try {
     const t = await (await fetch(location.pathname + "?nocache=" + Date.now(), { cache: "no-store" })).text();
@@ -150,7 +157,17 @@ const PAGE_VERSION = "21";
   if (!navigator.standalone && !matchMedia("(display-mode: standalone)").matches && id) document.getElementById("install").style.display = "";
   const $ = s => document.getElementById(s), etat = $("etat"), detail = $("detail"), go = $("go");
   const say = (a, b = "", col = "") => { etat.textContent = a; etat.style.color = col; detail.textContent = b; };
-  if (!id) { go.disabled = true; say("Scanne le QR code", "Sur l'autoradio : Bass Pilot → Le micro → Mesure iPhone.", "#ffc857"); return; }
+  if (!id) {   // v22 : sans QR code, on tape le code affiché sur l'autoradio
+    go.disabled = true; say("Relie l'application à l'autoradio", "Scanne le QR code de l'autoradio, ou tape son code ci-dessus.", "#ffc857");
+    $("code").style.display = "";
+    $("codeOk").onclick = () => {
+      const c = $("codeIn").value.replace(/[^a-z0-9]/gi, "").toLowerCase();
+      if (c.length !== 10) { say("Code incomplet", "Il fait 10 lettres et chiffres.", "#ff5c5c"); return; }
+      try { localStorage.setItem("bpid", c); } catch (e) {}
+      const u = new URL(location.href); u.searchParams.set("id", c); location.replace(u.toString());
+    };
+    return;
+  }
   // v7 (13/11) : plusieurs services d'échange (ntfy.sh est tombé en panne) : on prend le premier qui répond ;
   // l'autoradio (18.8) écoute sur tous à la fois et répond sur celui-là
   const RELAIS = ["https://ntfy.sh", "https://ntfy.envs.net", "https://ntfy.hostux.net", "https://ntfy.mzte.de"];
