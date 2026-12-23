@@ -32,7 +32,7 @@
 </head>
 <body>
 <h1>Bass Pilot <span>Mesure</span></h1>
-<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 22)</span></div>
+<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 24)</span></div>
 
 <div class="card" id="code" style="display:none;border-color:#ffc857">
   <b>🔗 Relier l'application à l'autoradio</b>
@@ -46,12 +46,33 @@
   <div class="mute">Pour avoir l'icône <b>Bass Pilot</b> sur l'écran d'accueil, en plein écran et sans rescanner le QR code : touche <b>Partager</b> (le carré avec la flèche, en bas de Safari), puis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>. La première fois, l'iPhone redemandera l'accès au micro : touche Autoriser.</div>
 </div>
 
+<div class="card" id="avant">
+  <b>Avant un bilan</b>
+  <ol>
+    <li><b>Lance un morceau</b> sur l'autoradio, volume à <b>22</b>. Il se met en pause tout seul.</li>
+    <li>Moteur et ventilation coupés, portes fermées, personne ne parle.</li>
+    <li>Tiens l'iPhone <b>à la main, à côté de ton oreille</b>. <b>Jamais sur son support</b> : le grave y est faussé.</li>
+    <li>Touche « Bilan complet » et ne bouge plus pendant 30 secondes. Attends que la musique ait repris avant d'en refaire un.</li>
+  </ol>
+</div>
+
+<div class="card" style="border-color:var(--acc)">
+  <b>📋 Bilan complet</b>
+  <div class="mute">L'iPhone écoute ta Clio 6 fois de suite (son brut, avec Bass Pilot, gauche, droite, caisson). <b>Rien n'est changé au son</b> : tout part dans le rapport de l'autoradio.</div>
+  <button id="bilGo" style="margin-top:10px">📋  Bilan complet</button>
+  <div id="biltxt" class="mute" style="text-align:center;margin-top:8px;white-space:pre-line"></div>
+</div>
+
+<details class="card grp">
+  <summary>🎚 Réglages qui changent le son <span>5 mesures</span></summary>
+  <div class="mute" style="margin:8px 0 4px">Ton son actuel te plaît : ne lance ces mesures que si tu veux le refaire. Pour toutes : un morceau en cours sur l'autoradio, iPhone à la main près de l'oreille.</div>
+
 <div class="card" id="aide">
   <b>Avant de lancer</b>
   <ol>
     <li>Moteur et ventilation coupés, portes fermées, personne ne parle.</li>
-    <li>Volume de l'autoradio vers <b>15 à 18</b>.</li>
-    <li>Assieds-toi à ta place et tiens l'iPhone <b>à hauteur de tes oreilles</b>, micro du bas vers le pare-brise, sans le couvrir.</li>
+    <li><b>Lance un morceau</b> sur l'autoradio (il se met en pause tout seul), volume vers <b>15 à 18</b>.</li>
+    <li>Assieds-toi à ta place et tiens l'iPhone <b>à la main, à côté de ton oreille</b> (jamais sur son support), micro du bas vers le pare-brise, sans le couvrir.</li>
     <li>Touche « Mesurer » et ne bouge plus pendant 30 secondes.</li>
   </ol>
 </div>
@@ -66,13 +87,6 @@
   <b>Ta Clio telle qu'elle sonne</b>
   <canvas id="graph" width="700" height="340"></canvas>
   <div class="mute" id="legende">Grave à gauche, aigu à droite. La correction a été envoyée à l'autoradio.</div>
-</div>
-
-<div class="card">
-  <b>📋 Bilan complet (pour régler le son au mieux)</b>
-  <div class="mute">L'iPhone écoute ta Clio 6 fois de suite : son brut, son avec Bass Pilot, gauche seule, droite seule, sans le caisson, caisson seul. Rien n'est changé au son : tout part dans le rapport de l'autoradio, pour un réglage sur mesure. Moteur et ventilation coupés, volume vers <b>20</b>, assis à ta place, iPhone à hauteur des oreilles, <b>30 secondes sans bouger</b>.</div>
-  <button id="bilGo" style="margin-top:10px">📋  Bilan complet</button>
-  <div id="biltxt" class="mute" style="text-align:center;margin-top:8px;white-space:pre-line"></div>
 </div>
 
 <div class="card">
@@ -97,10 +111,15 @@
 
 <div class="card">
   <b>🎵 Mesure en musique</b>
-  <div class="mute">Avec ta musique Spotify, moteur tournant ou en roulant : l'iPhone écoute 45 secondes (3 s de pause au début pour entendre la route). L'égaliseur est coupé pendant la mesure. iPhone près de ta tête (appuie-tête, support ou passager), jamais en main en conduisant.</div>
+  <div class="mute">Avec ta musique Spotify, moteur tournant ou en roulant : l'iPhone écoute 45 secondes (3 s de pause au début pour entendre la route). L'égaliseur est coupé pendant la mesure. iPhone près de ta tête (appuie-tête ou passager), pas sur le support de la planche de bord (le grave y est faussé), jamais en main en conduisant.</div>
   <button id="musGo" style="margin-top:10px">🎵  Mesurer avec ma musique</button>
   <div id="mustxt" class="mute" style="text-align:center;margin-top:8px;white-space:pre-line"></div>
 </div>
+</details>
+
+<details class="card grp">
+  <summary>🔧 Outils d'installation <span>3 outils</span></summary>
+  <div class="mute" style="margin:8px 0 4px">Sonomètre, réglage du gain des amplis, test de chaque enceinte. Utiles seulement quand on touche au matériel.</div>
 
 <div class="card">
   <b>📢 Sonomètre</b>
@@ -131,7 +150,10 @@
   <div id="voietxt" class="mute" style="text-align:center;margin-top:8px"></div>
   <button class="b2 stop" data-t="stop">■  Arrêter le son</button>
 </div>
+</details>
+
 <style>
+  .grp > summary { font-weight:800; font-size:17px; cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; padding:6px 0; } .grp > summary::-webkit-details-marker { display:none; } .grp > summary::after { content:"▾"; margin-left:10px; opacity:.7; } .grp[open] > summary::after { content:"▴"; } .grp > summary span { font-weight:600; font-size:13px; opacity:.6; margin-left:auto; } .grp .card { margin-left:0; margin-right:0; }
   .row3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; } .r4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .b2 { padding:12px 4px; font-size:14px; white-space:normal; line-height:1.2; border-radius:12px; background:#24303c; color:#fff; } .b2.on { background:var(--acc); color:#04161a; }
   .b2.stop { margin-top:10px; background:#3a1f24; }
@@ -295,7 +317,7 @@ const PAGE_VERSION = "23";
     const seg = segment();
     if (seg) { acc = seg.acc; gmax = seg.gmax; clip = seg.clip; }
     frames = null;
-    for (const p of PHASES) if (!acc[p] || acc[p].n < 3) { say("Mesure incomplète", "Je n'ai pas reconnu le son de test (" + diag + "). Coupe la musique, monte le volume de 2 crans et recommence.", "#ff5c5c"); go.disabled = false; return; }
+    for (const p of PHASES) if (!acc[p] || acc[p].n < 3) { say("Mesure incomplète", "Je n'ai pas reconnu le son de test (" + diag + "). Lance un morceau sur l'autoradio (il se met en pause tout seul), monte le volume de 2 crans et recommence.", "#ff5c5c"); go.disabled = false; return; }
     const r = { n: db(acc.bruit), t: db(acc.tout), l: db(acc.gauche), r: db(acc.droite), clip: clip > 5 };
     if (gmax) {   // grave mesuré en notes pures, recalé sur le bruit rose là où les deux sont fiables (100-160 Hz)
       const g = Array.from(gmax, v => 10 * Math.log10(v + 1e-20));
@@ -496,7 +518,7 @@ const PAGE_VERSION = "23";
         T0 = riseT0();
         if (!T0 && raw && raw.length > 40) raw.splice(0, raw.length - 40);   // avant le test : on ne garde que les 3 dernières secondes
         if (!T0 && Date.now() - at > 12000) {
-          if (tries >= 4) { clearInterval(w); clearInterval(tm); frames = null; raw = null; out.textContent = "Pas de son de l'autoradio : ouvre l'écran « Mesure iPhone » (avec internet) et recommence."; B.disabled = false; return; }
+          if (tries >= 4) { clearInterval(w); clearInterval(tm); frames = null; raw = null; out.textContent = "Pas de son de l'autoradio : lance un morceau sur l'autoradio, ouvre l'écran « Mesure iPhone » (avec internet) et recommence."; B.disabled = false; return; }
           ri = (ri + 1) % RELAIS.length; fetch(RELAIS[ri] + "/bpm" + id + "u", { method: "POST", body: "cal" }).catch(() => {});
           tries++; at = Date.now(); out.textContent = "Je relance l'autoradio (essai " + tries + ")…";
         }
@@ -537,7 +559,7 @@ const PAGE_VERSION = "23";
         T0 = riseT0();
         if (!T0 && frames && frames.length > 900) frames.splice(0, frames.length - 60);   // on ne garde que les 6 dernières secondes
         if (!T0 && Date.now() - at > 12000) {
-          if (tries >= 4) { clearInterval(w); clearInterval(tm); frames = null; out.textContent = "Pas de son de l'autoradio : mets Bass Pilot à jour (version 25.4 ou plus), ouvre l'écran « Mesure iPhone » (avec internet) et recommence."; B.disabled = false; return; }
+          if (tries >= 4) { clearInterval(w); clearInterval(tm); frames = null; out.textContent = "Pas de son de l'autoradio : lance un morceau sur l'autoradio, ouvre l'écran « Mesure iPhone » (avec internet) et recommence."; B.disabled = false; return; }
           ri = (ri + 1) % RELAIS.length; fetch(RELAIS[ri] + "/bpm" + id + "u", { method: "POST", body: "rac" }).catch(() => {});
           tries++; at = Date.now(); out.textContent = "Je relance l'autoradio (essai " + tries + ")…";
         }
@@ -584,7 +606,7 @@ const PAGE_VERSION = "23";
         T0 = riseT0();
         if (!T0 && frames && frames.length > 900) frames.splice(0, frames.length - 60);
         if (!T0 && Date.now() - at > 12000) {
-          if (tries >= 4) { clearInterval(w); clearInterval(tm); frames = null; out.textContent = "Pas de son de l'autoradio : mets Bass Pilot à jour (version 25.8 ou plus), ouvre l'écran « Mesure iPhone » (avec internet) et recommence."; B.disabled = false; return; }
+          if (tries >= 4) { clearInterval(w); clearInterval(tm); frames = null; out.textContent = "Pas de son de l'autoradio : lance un morceau sur l'autoradio, ouvre l'écran « Mesure iPhone » (avec internet) et recommence."; B.disabled = false; return; }
           ri = (ri + 1) % RELAIS.length; fetch(RELAIS[ri] + "/bpm" + id + "u", { method: "POST", body: "bil" }).catch(() => {});
           tries++; at = Date.now(); out.textContent = "Je relance l'autoradio (essai " + tries + ")…";
         }
@@ -600,8 +622,12 @@ const PAGE_VERSION = "23";
         // v23 : si le son de test ne dépasse pas le silence d'au moins 10 dB (160 Hz à 8 kHz), l'iPhone n'a rien entendu : on n'envoie pas un bilan vide
         let mg = 0; for (let i = 8; i <= 25; i++) mg += res.w[0][i] - res.n[i]; mg /= 18;
         if (mg < 10) { out.textContent = "Je n'ai pas entendu le son de test (" + mg.toFixed(0) + " dB au-dessus du silence).\nLance un morceau sur l'autoradio (il se met en pause tout seul), volume vers 22, et recommence."; B.disabled = false; if (wake) wake.release().catch(() => {}); return; }
+        // v24 : le vrai test se reconnaît à sa 6e écoute (caisson seul : plus de voix). Si les voix y sont aussi fortes qu'à la 1re, l'iPhone a mesuré la musique qui reprenait, pas le test (bilans faux du 23/12, 9h26 et 17h35).
+        const moy = (v) => { let q = 0; for (let i = 11; i <= 21; i++) q += v[i]; return q / 11; };
+        if (moy(res.w[0]) - moy(res.w[5]) < 8) { out.textContent = "Ce n'était pas le son de test : j'ai mesuré la musique.\nAttends que le morceau ait bien repris, puis relance le bilan (une seule fois).\nRien n'a été envoyé."; B.disabled = false; if (wake) wake.release().catch(() => {}); return; }
+        let mr = 0; for (let i = 11; i <= 19; i++) mr += res.w[0][i] - res.n[i]; mr /= 9;
         const ok = await sendSure("bilres " + JSON.stringify(res));
-        out.textContent = ok ? "✓ Bilan envoyé à l'autoradio.\nFais maintenant « Rapport pour Claude » sur la clé USB." : "Bilan non envoyé (pas d'internet ?) : recommence.";
+        out.textContent = ok ? "✓ Bilan envoyé à l'autoradio.\nAttends que la musique ait repris avant d'en refaire un." + (mr < 30 ? "\n⚠ Beaucoup de bruit autour (" + mr.toFixed(0) + " dB de marge au lieu de 40 à 50) : coupe le moteur et la ventilation et refais-le, il sera plus précis." : "") : "Bilan non envoyé (pas d'internet ?) : recommence.";
         B.disabled = false;
         if (wake) wake.release().catch(() => {});
       }
@@ -697,7 +723,7 @@ const PAGE_VERSION = "23";
           if (a - bb >= 8 && calme) T0 = T0live = F[F.length - 6].t;
         }
         if (!T0 && Date.now() - pretAt > 12000) {
-          if (tries >= 4) { polling = false; clearInterval(timer); clearInterval(watch); say("Pas de son de l'autoradio", "Vérifie que l'écran « Mesure iPhone » est ouvert et que l'autoradio a internet, puis recommence.", "#ff5c5c"); go.disabled = false; return; }
+          if (tries >= 4) { polling = false; clearInterval(timer); clearInterval(watch); say("Pas de son de l'autoradio", "Lance un morceau sur l'autoradio, vérifie que l'écran « Mesure iPhone » est ouvert et que l'autoradio a internet, puis recommence.", "#ff5c5c"); go.disabled = false; return; }
           relIdx = (relIdx + 1) % RELAIS.length;   // on relance par un autre service (l'autoradio écoute sur tous)
           fetch(RELAIS[relIdx] + "/bpm" + id + "u", { method: "POST", body: harm ? "hpret" : "pret" }).catch(() => {});
           tries++; pretAt = Date.now(); detail.textContent = "Je relance l'autoradio (essai " + tries + ")…";
