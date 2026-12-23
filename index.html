@@ -599,7 +599,7 @@ const PAGE_VERSION = "23";
         if (!res.n || res.w.some(x => !x)) { out.textContent = "Bilan incomplet : recommence sans verrouiller l'iPhone."; B.disabled = false; return; }
         // v23 : si le son de test ne dépasse pas le silence d'au moins 10 dB (160 Hz à 8 kHz), l'iPhone n'a rien entendu : on n'envoie pas un bilan vide
         let mg = 0; for (let i = 8; i <= 25; i++) mg += res.w[0][i] - res.n[i]; mg /= 18;
-        if (mg < 10) { out.textContent = "Je n'ai pas entendu le son de test (" + mg.toFixed(0) + " dB au-dessus du silence).\nCoupe la musique, mets le volume vers 22 et recommence."; B.disabled = false; if (wake) wake.release().catch(() => {}); return; }
+        if (mg < 10) { out.textContent = "Je n'ai pas entendu le son de test (" + mg.toFixed(0) + " dB au-dessus du silence).\nLance un morceau sur l'autoradio (il se met en pause tout seul), volume vers 22, et recommence."; B.disabled = false; if (wake) wake.release().catch(() => {}); return; }
         const ok = await sendSure("bilres " + JSON.stringify(res));
         out.textContent = ok ? "✓ Bilan envoyé à l'autoradio.\nFais maintenant « Rapport pour Claude » sur la clé USB." : "Bilan non envoyé (pas d'internet ?) : recommence.";
         B.disabled = false;
