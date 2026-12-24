@@ -32,7 +32,7 @@
 </head>
 <body>
 <h1>Bass Pilot <span>Mesure</span></h1>
-<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 26)</span></div>
+<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 27)</span></div>
 
 <div class="card" id="code" style="display:none;border-color:#ffc857">
   <b>🔗 Relier l'application à l'autoradio</b>
@@ -92,16 +92,16 @@
 </details>
 
 <details class="card grp">
-  <summary>🔧 Outils d'installation <span>2 outils</span></summary>
-  <div class="mute" style="margin:8px 0 4px">Réglage du gain des amplis et test de chaque enceinte. Utiles seulement quand on touche au matériel.</div>
+  <summary>🔧 Outils d'installation <span>3 outils</span></summary>
+  <div class="mute" style="margin:8px 0 4px">Réglage du gain des amplis, test de chaque enceinte et sonomètre. Utiles seulement quand on touche au matériel.</div>
 
 <div class="card">
   <b>🔧 Réglage des amplis</b>
   <ol class="mute">
-    <li>Mets le volume de l'autoradio à ton volume <b>le plus fort habituel</b> (par exemple 28).</li>
-    <li>Baisse d'abord le <b>gain</b> de l'ampli à régler (tourner vers la gauche). <b>Sub :</b> la molette du Pioneer est en panne, utilise « Gain du sub » dans Bass Pilot (⚙ Réglages) : commence à −12.</li>
+    <li>Mets le volume de l'autoradio à ton volume <b>le plus fort habituel</b> (par exemple 35).</li>
+    <li>Baisse d'abord le <b>gain</b> de l'ampli à régler (tourner vers la gauche). <b>Sub :</b> laisse « Gain du sub » de Bass Pilot (⚙ Réglages) sur 0 et tourne la molette du Pioneer.</li>
     <li>Touche la sortie à régler : l'autoradio joue un son pur (25 s, retouche pour continuer).</li>
-    <li>Monte le gain <b>doucement</b> tant que c'est vert (sub : −12 → −9 → −6…). Dès que ça passe orange, <b>redescends d'un cran</b>.</li>
+    <li>Monte le gain <b>doucement</b> tant que c'est vert. Dès que ça passe orange, <b>redescends d'un cran</b>.</li>
   </ol>
   <div class="row3"><button class="b2" data-t="sub">Sub (Pioneer)</button><button class="b2" data-t="avant">Portières + 6×9 (MTX)</button></div>
   <div id="thd" class="big">—</div>
@@ -116,9 +116,17 @@
   <div id="voietxt" class="mute" style="text-align:center;margin-top:8px"></div>
   <button class="b2 stop" data-t="stop">■  Arrêter le son</button>
 </div>
+
+<div class="card">
+  <b>📢 Sonomètre</b>
+  <div class="mute">Le micro de l'iPhone mesure le niveau sonore à ta place ; l'autoradio l'affiche aussi (écran Mesure iPhone). Estimation à ± 3 dB environ.</div>
+  <div class="row3"><button class="sb" id="sonoGo">▶  Démarrer</button><button class="sb" id="sonoRaz">↺  Remettre le record à zéro</button><button class="sb" id="sonoStop">■  Arrêter</button></div>
+  <div id="spl" class="big">— dB</div>
+  <div id="spla" class="mute" style="text-align:center"></div>
+</div>
 </details>
 
-<!-- v25 : mesures retirées de l'écran (Calage Harman, Calage pro, Raccord, Mesure en musique, Sonomètre). Gardées cachées pour pouvoir les remettre. -->
+<!-- v25 : mesures retirées de l'écran (Calage Harman, Calage pro, Raccord, Mesure en musique). Gardées cachées pour pouvoir les remettre. -->
 <div hidden>
 <div class="card">
   <b>🎚 Calage Harman (le son le plus juste)</b>
@@ -146,13 +154,6 @@
   <button id="musGo" style="margin-top:10px">🎵  Mesurer avec ma musique</button>
   <div id="mustxt" class="mute" style="text-align:center;margin-top:8px;white-space:pre-line"></div>
 </div>
-<div class="card">
-  <b>📢 Sonomètre</b>
-  <div class="mute">Le micro de l'iPhone mesure le niveau sonore à ta place ; l'autoradio l'affiche aussi (écran Mesure iPhone). Estimation à ± 3 dB environ.</div>
-  <div class="row3"><button class="sb" id="sonoGo">▶  Démarrer</button><button class="sb" id="sonoRaz">↺  Remettre le record à zéro</button><button class="sb" id="sonoStop">■  Arrêter</button></div>
-  <div id="spl" class="big">— dB</div>
-  <div id="spla" class="mute" style="text-align:center"></div>
-</div>
 
 </div>
 
@@ -167,7 +168,7 @@
 
 <script>
 // v12 : la page se met à jour toute seule (GitHub et Safari gardaient l'ancienne version jusqu'à 10 min)
-const PAGE_VERSION = "26";
+const PAGE_VERSION = "27";
 (async () => {
   try {
     const t = await (await fetch(location.pathname + "?nocache=" + Date.now(), { cache: "no-store" })).text();
@@ -221,6 +222,8 @@ const PAGE_VERSION = "26";
     return false;
   }
   const send = async m => { await relais(); return fetch(UP, { method: "POST", body: m }).catch(() => {}); };
+  // v27 : ordre important (son pur, voie seule) : essayé sur chaque service jusqu'à ce qu'un l'accepte
+  const sendCmd = async m => { await relais(); for (const srv of [SRV].concat(RELAIS.filter(x => x !== SRV))) { try { const r = await fetch(srv + "/bpm" + id + "u", { method: "POST", body: m }); if (r.ok) return true; } catch (e) {} } return false; };
 
   let src = null, frames = null, gmax = null, ctx, an, fbuf, tbuf, phase = null, phaseAt = 0, acc = {}, clip = 0, es = null, timer = null, watchdog = null, wake = null;
 
@@ -406,7 +409,7 @@ const PAGE_VERSION = "26";
     const p1raw = binPow(tonef), p1 = Math.max(0, p1raw - nz[1]); let h = 0; for (let n = 2; n <= 5; n++) h += Math.max(0, binPow(n * tonef) - 1.5 * nz[n]);   // v17 : bruit retiré
     const lvl = 10 * Math.log10(p1 + 1e-20);
     // v17 : le son doit dépasser le bruit de 15 dB
-    if (lvl < -70 || p1raw < 30 * (nz[1] + 1e-20)) { $("thd").textContent = "…"; $("thd").style.color = "#b8c3cf"; $("thdtxt").textContent = "Trop faible par rapport au bruit (moteur) : monte le volume. (" + left + " s)"; return; }
+    if (lvl < -70 || p1raw < 30 * (nz[1] + 1e-20)) { $("thd").textContent = "…"; $("thd").style.color = "#b8c3cf"; $("thdtxt").textContent = "Je n'entends pas le son pur : vérifie que MESURE est ouvert sur l'autoradio, ou monte le volume. (" + left + " s)"; return; }
     const thd = 100 * Math.sqrt(h / p1);
     thdS = thdS < 0 ? thd : thdS * 0.7 + thd * 0.3;
     // un sub déforme naturellement plus qu'un haut-parleur de portière : seuils plus larges à 50 Hz
@@ -421,12 +424,14 @@ const PAGE_VERSION = "26";
     if (b.dataset.t === "stop") { tonef = 0; send("stop"); $("thd").textContent = "—"; $("thd").style.color = ""; $("thdtxt").textContent = ""; $("voietxt").textContent = ""; return; }
     if (!(await micOn())) return;
     b.classList.add("on");
-    if (b.dataset.v) { tonef = 0; send("voie " + b.dataset.v); $("voietxt").textContent = "Voie " + b.dataset.v + " : quelle enceinte joue ? Craque-t-elle ?"; return; }
+    if (b.dataset.v) { tonef = 0; sendCmd("voie " + b.dataset.v); $("voietxt").textContent = "Voie " + b.dataset.v + " : quelle enceinte joue ? Craque-t-elle ?"; return; }
     const tf = b.dataset.t === "sub" ? 50 : 1000;
     tonef = 0; send("stop"); $("thd").textContent = "…"; $("thd").style.color = "#b8c3cf"; $("thdtxt").textContent = "J'écoute d'abord le bruit (moteur, ventilation) : 1 seconde…";
     noise = await listenNoise(tf);   // v17
-    send("ton " + b.dataset.t); tonef = tf; toneAt = performance.now(); thdS = -1;
-    $("thdtxt").textContent = "L'autoradio lance le son…";
+    const sent = await sendCmd("ton " + b.dataset.t);
+    if (!sent) { $("thd").textContent = "—"; $("thdtxt").textContent = "L'ordre n'est pas parti (internet ?) : vérifie le partage de connexion et retouche le bouton."; b.classList.remove("on"); return; }
+    tonef = tf; toneAt = performance.now(); thdS = -1;
+    $("thdtxt").textContent = "L'autoradio lance le son… (s'il ne joue rien : ouvre MESURE sur l'autoradio)";
     if (!thdTimer) thdTimer = setInterval(thdTick, 150);
   });
 
