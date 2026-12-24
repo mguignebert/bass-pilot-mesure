@@ -32,7 +32,7 @@
 </head>
 <body>
 <h1>Bass Pilot <span>Mesure</span></h1>
-<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 24)</span></div>
+<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 25)</span></div>
 
 <div class="card" id="code" style="display:none;border-color:#ffc857">
   <b>🔗 Relier l'application à l'autoradio</b>
@@ -64,8 +64,8 @@
 </div>
 
 <details class="card grp">
-  <summary>🎚 Réglages qui changent le son <span>5 mesures</span></summary>
-  <div class="mute" style="margin:8px 0 4px">Ton son actuel te plaît : ne lance ces mesures que si tu veux le refaire. Pour toutes : un morceau en cours sur l'autoradio, iPhone à la main près de l'oreille.</div>
+  <summary>🎚 Refaire le réglage de la voiture <span>1 mesure</span></summary>
+  <div class="mute" style="margin:8px 0 4px">Ton son actuel te plaît : ne lance cette mesure que si tu changes une enceinte ou un ampli. Elle remplace la correction de la voiture.</div>
 
 <div class="card" id="aide">
   <b>Avant de lancer</b>
@@ -89,6 +89,37 @@
   <div class="mute" id="legende">Grave à gauche, aigu à droite. La correction a été envoyée à l'autoradio.</div>
 </div>
 
+</details>
+
+<details class="card grp">
+  <summary>🔧 Outils d'installation <span>2 outils</span></summary>
+  <div class="mute" style="margin:8px 0 4px">Réglage du gain des amplis et test de chaque enceinte. Utiles seulement quand on touche au matériel.</div>
+
+<div class="card">
+  <b>🔧 Réglage des amplis</b>
+  <ol class="mute">
+    <li>Mets le volume de l'autoradio à ton volume <b>le plus fort habituel</b> (par exemple 28).</li>
+    <li>Baisse d'abord le <b>gain</b> de l'ampli à régler (tourner vers la gauche). <b>Sub :</b> la molette du Pioneer est en panne, utilise « Gain du sub » dans Bass Pilot (⚙ Réglages) : commence à −12.</li>
+    <li>Touche la sortie à régler : l'autoradio joue un son pur (25 s, retouche pour continuer).</li>
+    <li>Monte le gain <b>doucement</b> tant que c'est vert (sub : −12 → −9 → −6…). Dès que ça passe orange, <b>redescends d'un cran</b>.</li>
+  </ol>
+  <div class="row3"><button class="b2" data-t="sub">Sub (Pioneer)</button><button class="b2" data-t="avant">Portières + 6×9 (MTX)</button></div>
+  <div id="thd" class="big">—</div>
+  <div id="thdtxt" class="mute" style="text-align:center"></div>
+  <button class="b2 stop" data-t="stop">■  Arrêter le son</button>
+</div>
+
+<div class="card">
+  <b>🔊 Test des enceintes</b>
+  <div class="mute">Chaque voie joue seule. Note quelle enceinte tu entends, et si elle craque. Dans ta Clio : voie 1 = côté droit, voie 2 = côté gauche (avant + arrière), voies 3-4 non branchées.</div>
+  <div class="row3 r4"><button class="b2" data-v="1">Voie 1</button><button class="b2" data-v="2">Voie 2</button><button class="b2" data-v="3">Voie 3</button><button class="b2" data-v="4">Voie 4</button></div>
+  <div id="voietxt" class="mute" style="text-align:center;margin-top:8px"></div>
+  <button class="b2 stop" data-t="stop">■  Arrêter le son</button>
+</div>
+</details>
+
+<!-- v25 : mesures retirées de l'écran (Calage Harman, Calage pro, Raccord, Mesure en musique, Sonomètre). Gardées cachées pour pouvoir les remettre. -->
+<div hidden>
 <div class="card">
   <b>🎚 Calage Harman (le son le plus juste)</b>
   <div class="mute">L'iPhone écoute ta Clio à ta place, la compare à la courbe Harman (la référence du son en voiture) et l'autoradio corrige doucement les voix et les aigus. Le grave du caisson n'est pas touché. Moteur et ventilation coupés, volume vers 15 à 18, assis à ta place. Pendant les 40 secondes, <b>promène lentement l'iPhone autour de ta tête</b> (d'une oreille à l'autre, en rond) : la mesure est plus juste qu'à un seul endroit. À la fin, un bouton sur l'autoradio te fait écouter AVEC et SANS.</div>
@@ -115,12 +146,6 @@
   <button id="musGo" style="margin-top:10px">🎵  Mesurer avec ma musique</button>
   <div id="mustxt" class="mute" style="text-align:center;margin-top:8px;white-space:pre-line"></div>
 </div>
-</details>
-
-<details class="card grp">
-  <summary>🔧 Outils d'installation <span>3 outils</span></summary>
-  <div class="mute" style="margin:8px 0 4px">Sonomètre, réglage du gain des amplis, test de chaque enceinte. Utiles seulement quand on touche au matériel.</div>
-
 <div class="card">
   <b>📢 Sonomètre</b>
   <div class="mute">Le micro de l'iPhone mesure le niveau sonore à ta place ; l'autoradio l'affiche aussi (écran Mesure iPhone). Estimation à ± 3 dB environ.</div>
@@ -129,28 +154,7 @@
   <div id="spla" class="mute" style="text-align:center"></div>
 </div>
 
-<div class="card">
-  <b>🔧 Réglage des amplis</b>
-  <ol class="mute">
-    <li>Mets le volume de l'autoradio à ton volume <b>le plus fort habituel</b> (par exemple 28).</li>
-    <li>Baisse d'abord le <b>gain</b> de l'ampli à régler (tourner vers la gauche). <b>Sub :</b> la molette du Pioneer est en panne, utilise « Gain du sub » dans Bass Pilot (⚙ Réglages) : commence à −12.</li>
-    <li>Touche la sortie à régler : l'autoradio joue un son pur (25 s, retouche pour continuer).</li>
-    <li>Monte le gain <b>doucement</b> tant que c'est vert (sub : −12 → −9 → −6…). Dès que ça passe orange, <b>redescends d'un cran</b>.</li>
-  </ol>
-  <div class="row3"><button class="b2" data-t="sub">Sub (Pioneer)</button><button class="b2" data-t="avant">Portières + 6×9 (MTX)</button></div>
-  <div id="thd" class="big">—</div>
-  <div id="thdtxt" class="mute" style="text-align:center"></div>
-  <button class="b2 stop" data-t="stop">■  Arrêter le son</button>
 </div>
-
-<div class="card">
-  <b>🔊 Test des enceintes</b>
-  <div class="mute">Chaque voie joue seule. Note quelle enceinte tu entends, et si elle craque. Dans ta Clio : voie 1 = côté droit, voie 2 = côté gauche (avant + arrière), voies 3-4 non branchées.</div>
-  <div class="row3 r4"><button class="b2" data-v="1">Voie 1</button><button class="b2" data-v="2">Voie 2</button><button class="b2" data-v="3">Voie 3</button><button class="b2" data-v="4">Voie 4</button></div>
-  <div id="voietxt" class="mute" style="text-align:center;margin-top:8px"></div>
-  <button class="b2 stop" data-t="stop">■  Arrêter le son</button>
-</div>
-</details>
 
 <style>
   .grp > summary { font-weight:800; font-size:17px; cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; padding:6px 0; } .grp > summary::-webkit-details-marker { display:none; } .grp > summary::after { content:"▾"; margin-left:10px; opacity:.7; } .grp[open] > summary::after { content:"▴"; } .grp > summary span { font-weight:600; font-size:13px; opacity:.6; margin-left:auto; } .grp .card { margin-left:0; margin-right:0; }
