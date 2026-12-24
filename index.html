@@ -32,7 +32,7 @@
 </head>
 <body>
 <h1>Bass Pilot <span>Mesure</span></h1>
-<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 25)</span></div>
+<div class="mute">L'iPhone écoute ta Clio à ta place et règle le son de l'autoradio. <span style="opacity:.6">(version 26)</span></div>
 
 <div class="card" id="code" style="display:none;border-color:#ffc857">
   <b>🔗 Relier l'application à l'autoradio</b>
@@ -167,7 +167,7 @@
 
 <script>
 // v12 : la page se met à jour toute seule (GitHub et Safari gardaient l'ancienne version jusqu'à 10 min)
-const PAGE_VERSION = "23";
+const PAGE_VERSION = "26";
 (async () => {
   try {
     const t = await (await fetch(location.pathname + "?nocache=" + Date.now(), { cache: "no-store" })).text();
@@ -229,7 +229,7 @@ const PAGE_VERSION = "23";
     const hz = ctx.sampleRate / an.fftSize, out = new Float64Array(MF.length);
     for (let i = 0; i < MF.length; i++) {
       const lo = MF[i] * Math.pow(2, -1 / 6), hi = MF[i] * Math.pow(2, 1 / 6);
-      let p = 0; for (let k = Math.max(1, Math.round(lo / hz)); k <= Math.round(hi / hz); k++) p += Math.pow(10, fbuf[k] / 10);
+      let p = 0; for (let k = Math.max(1, Math.round(lo / hz)); k <= Math.min(fbuf.length - 1, Math.round(hi / hz)); k++) p += Math.pow(10, fbuf[k] / 10);   // v26 : micro en basse définition (iPhone relié en Bluetooth) : pas de case au-delà, plus de bilan illisible
       out[i] = p;
     }
     return out;
